@@ -46,6 +46,7 @@ public static class Tests_MediatorHandlers
                 2147483647,
                 sourceHandlerName: "PlaceOrderHandler",
                 methodName: "HandleAsync",
+                sourceHandlerTypeName: "PlaceOrderHandler",
                 returnTypeName: "(string, OrderPlaced)"));
 
     }

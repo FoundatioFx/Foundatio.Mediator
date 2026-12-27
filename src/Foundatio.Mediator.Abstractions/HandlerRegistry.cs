@@ -475,16 +475,32 @@ public sealed class HandlerRegistry : IDisposable
             currentType = currentType.BaseType;
         }
 
-        var handlers = TopologicalSort.Sort(
-                allHandlers.Distinct().ToList(),
-                h => h.HandlerClassName,
-                h => h.OrderBefore,
-                h => h.OrderAfter,
-                h => h.Order)
+        var handlers = SortByOrder(allHandlers.Distinct().ToList())
             .Select(h => h.PublishAsync)
             .ToArray();
 
         return _publishCache.GetOrAdd(messageType, handlers);
+    }
+
+    private static List<HandlerRegistration> SortByOrder(List<HandlerRegistration> registrations)
+    {
+        // OrderBefore/OrderAfter name source handler types, and one handler type can have several registrations.
+        var keysByHandlerType = registrations
+            .Where(r => r.SourceHandlerTypeName != null)
+            .ToLookup(r => r.SourceHandlerTypeName!, GetKey, StringComparer.Ordinal);
+
+        return TopologicalSort.Sort(
+            registrations,
+            GetKey,
+            r => ResolveKeys(r.OrderBefore),
+            r => ResolveKeys(r.OrderAfter),
+            r => r.Order);
+
+        // Wrapper names are only unique within an assembly.
+        static string GetKey(HandlerRegistration registration) => $"{registration.HandlerClassName}|{registration.SourceHandlerTypeName}";
+
+        IReadOnlyList<string> ResolveKeys(IReadOnlyList<string> handlerTypeNames) =>
+            handlerTypeNames.Count == 0 ? [] : handlerTypeNames.SelectMany(name => keysByHandlerType[name]).ToArray();
     }
 
     private static HandlerRegistration? ConstructClosedRegistration(Type closedMessageType, OpenGenericHandlerDescriptor descriptor)

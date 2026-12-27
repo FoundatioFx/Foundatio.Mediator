@@ -1373,7 +1373,14 @@ internal static class HandlerGenerator
 
     public static string GetHandlerClassName(HandlerInfo handler)
     {
-        return $"{handler.Identifier}_{handler.MessageType.Identifier}_Handler";
+        return handler.HasQualifiedWrapperName
+            ? GetQualifiedHandlerClassName(handler.FullName, handler.MessageType.FullName)
+            : $"{handler.Identifier}_{handler.MessageType.Identifier}_Handler";
+    }
+
+    public static string GetQualifiedHandlerClassName(string handlerFullName, string messageFullName)
+    {
+        return $"{handlerFullName.ToIdentifier()}_{messageFullName.ToIdentifier()}_Handler";
     }
 
     public static string GetHandlerFullName(HandlerInfo handler, string? handlerNamespace = null, string? assemblyName = null)

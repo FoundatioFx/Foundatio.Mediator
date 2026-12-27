@@ -8,6 +8,13 @@ internal readonly record struct HandlerInfo
     public string Namespace { get; init; }
     public string FullName { get; init; }
     public string MethodName { get; init; }
+
+    /// <summary>
+    /// Whether the generated wrapper uses namespace-qualified handler and message names because
+    /// another handler in the same assembly would otherwise get the same wrapper name.
+    /// </summary>
+    public bool HasQualifiedWrapperName { get; init; }
+
     public TypeSymbolInfo MessageType { get; init; }
     public EquatableArray<string> MessageInterfaces { get; init; }
     public EquatableArray<string> MessageBaseClasses { get; init; }

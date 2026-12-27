@@ -316,6 +316,11 @@ public sealed class MediatorGenerator : IIncrementalGenerator
                 .Where(g => g.Count() > 1)
                 .Select(g => g.Key));
 
+            var duplicateWrapperNames = new HashSet<string>(filteredHandlers
+                .GroupBy(HandlerGenerator.GetHandlerClassName)
+                .Where(g => g.Count() > 1)
+                .Select(g => g.Key));
+
             var handlersWithInfo = new List<HandlerInfo>();
             foreach (var handler in filteredHandlers)
             {
@@ -333,7 +338,7 @@ public sealed class MediatorGenerator : IIncrementalGenerator
                 // Merge assembly-level authorization defaults into handler authorization info
                 var mergedAuth = MergeAuthorizationDefaults(handler.Authorization, endpointDefaults);
 
-                handlersWithInfo.Add(handler with { CallSites = new(handlerCallSites ?? []), Middleware = applicableMiddleware, Lifetime = resolvedHandlerLifetime, OrderingDiagnostics = new(orderingDiagnostics.ToArray()), Authorization = mergedAuth });
+                handlersWithInfo.Add(handler with { CallSites = new(handlerCallSites ?? []), Middleware = applicableMiddleware, Lifetime = resolvedHandlerLifetime, OrderingDiagnostics = new(orderingDiagnostics.ToArray()), Authorization = mergedAuth, HasQualifiedWrapperName = duplicateWrapperNames.Contains(HandlerGenerator.GetHandlerClassName(handler)) });
             }
 
             // Collect call sites that need cross-assembly interceptors

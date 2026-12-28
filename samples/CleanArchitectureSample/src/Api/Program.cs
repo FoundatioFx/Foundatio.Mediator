@@ -6,7 +6,6 @@ using Orders.Module;
 using Products.Module;
 using Reports.Module;
 using Scalar.AspNetCore;
-using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 

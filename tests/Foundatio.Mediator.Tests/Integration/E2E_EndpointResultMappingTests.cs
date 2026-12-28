@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using Foundatio.Xunit;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Foundatio.Mediator.Tests.Integration;
 

@@ -87,6 +87,7 @@ public class CoreBenchmarks
 
         // Setup MediatR
         var mediatrServices = new ServiceCollection();
+        mediatrServices.AddLogging();
         mediatrServices.AddSingleton<IOrderService, OrderService>();
         mediatrServices.AddMediatR(cfg =>
         {

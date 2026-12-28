@@ -18,26 +18,18 @@ updates:
       patterns:
         - "Foundatio"
         - "Foundatio.*"
+    mediator:
+      patterns:
+        - "Mediator.*"
     microsoft:
       patterns:
         - "Microsoft.AspNetCore.*"
         - "Microsoft.Extensions.*"
         - "Microsoft.Bcl.*"
         - "System.*"
-    testing:
+    verify:
+      patterns:
+        - "Verify.*"
+    xunit:
       patterns:
         - "xunit*"
-        - "Microsoft.NET.Test.Sdk"
-        - "GitHubActionsTestLogger"
-        - "Verify.*"
-    build-tools:
-      patterns:
-        - "AsyncFixer"
-        - "MinVer"
-        - "BenchmarkDotNet"
-    minor-and-patch:
-      patterns:
-        - "*"
-      update-types:
-        - "minor"
-        - "patch"

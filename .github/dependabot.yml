@@ -27,9 +27,14 @@ updates:
         - "Microsoft.Extensions.*"
         - "Microsoft.Bcl.*"
         - "System.*"
-    verify:
-      patterns:
-        - "Verify.*"
-    xunit:
+    testing:
       patterns:
         - "xunit*"
+        - "Microsoft.NET.Test.Sdk"
+        - "GitHubActionsTestLogger"
+        - "Verify.*"
+    build-tools:
+      patterns:
+        - "AsyncFixer"
+        - "MinVer"
+        - "BenchmarkDotNet"

@@ -13,3 +13,31 @@ updates:
     - dependency-name: "Microsoft.CodeAnalysis.CSharp"
     - dependency-name: "Microsoft.CodeAnalysis.CSharp.Workspaces"
     - dependency-name: "Microsoft.CodeAnalysis.Common"
+  groups:
+    foundatio:
+      patterns:
+        - "Foundatio"
+        - "Foundatio.*"
+    microsoft:
+      patterns:
+        - "Microsoft.AspNetCore.*"
+        - "Microsoft.Extensions.*"
+        - "Microsoft.Bcl.*"
+        - "System.*"
+    testing:
+      patterns:
+        - "xunit*"
+        - "Microsoft.NET.Test.Sdk"
+        - "GitHubActionsTestLogger"
+        - "Verify.*"
+    build-tools:
+      patterns:
+        - "AsyncFixer"
+        - "MinVer"
+        - "BenchmarkDotNet"
+    minor-and-patch:
+      patterns:
+        - "*"
+      update-types:
+        - "minor"
+        - "patch"

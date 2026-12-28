@@ -88,17 +88,20 @@ public class IdentifierGenerationTests(ITestOutputHelper output) : GeneratorTest
     [Fact]
     public void Generate_WithSameHandlerAndMessageNamesInTwoNamespaces_QualifiesOnlyCollidingWrappers()
     {
+        // Act
         var (_, diagnostics, trees) = RunGenerator(SameNamesInTwoNamespaces, [new MediatorGenerator()]);
 
+        // Assert
         Assert.Empty(diagnostics);
-        Assert.Contains(trees, t => t.HintName == "Shop_V1_PingHandler_Shop_V1_Ping_Handler.g.cs");
-        Assert.Contains(trees, t => t.HintName == "Shop_V2_PingHandler_Shop_V2_Ping_Handler.g.cs");
-        Assert.Contains(trees, t => t.HintName == "PongHandler_Pong_Handler.g.cs");
+        Assert.Contains(trees, t => String.Equals(t.HintName, "Shop_V1_PingHandler_Shop_V1_Ping_Handler.g.cs"));
+        Assert.Contains(trees, t => String.Equals(t.HintName, "Shop_V2_PingHandler_Shop_V2_Ping_Handler.g.cs"));
+        Assert.Contains(trees, t => String.Equals(t.HintName, "PongHandler_Pong_Handler.g.cs"));
     }
 
     [Fact]
     public void Generate_WithOneHandlerForSameMessageNameInTwoNamespaces_QualifiesWrappers()
     {
+        // Arrange
         var source = """
             using Foundatio.Mediator;
 
@@ -112,16 +115,19 @@ public class IdentifierGenerationTests(ITestOutputHelper output) : GeneratorTest
             }
             """;
 
+        // Act
         var (_, diagnostics, trees) = RunGenerator(source, [new MediatorGenerator()]);
 
+        // Assert
         Assert.Empty(diagnostics);
-        Assert.Contains(trees, t => t.HintName == "PingHandler_V1_Ping_Handler.g.cs");
-        Assert.Contains(trees, t => t.HintName == "PingHandler_V2_Ping_Handler.g.cs");
+        Assert.Contains(trees, t => String.Equals(t.HintName, "PingHandler_V1_Ping_Handler.g.cs"));
+        Assert.Contains(trees, t => String.Equals(t.HintName, "PingHandler_V2_Ping_Handler.g.cs"));
     }
 
     [Fact]
     public void Generate_WithCollidingHandlersInReferencedAssembly_InterceptorCallsMatchingWrapper()
     {
+        // Arrange
         var (module, _, _) = RunGenerator(SameNamesInTwoNamespaces, [new MediatorGenerator()]);
 
         var consumer = """
@@ -136,10 +142,12 @@ public class IdentifierGenerationTests(ITestOutputHelper output) : GeneratorTest
             }
             """;
 
+        // Act
         var (_, diagnostics, trees) = RunGenerator(consumer, [new MediatorGenerator()], additionalReferences: [module.ToMetadataReference()]);
 
+        // Assert
         Assert.Empty(diagnostics);
-        var interceptors = trees.Single(t => t.HintName == "_CrossAssemblyInterceptors.g.cs").Source;
+        var interceptors = trees.Single(t => String.Equals(t.HintName, "_CrossAssemblyInterceptors.g.cs")).Source;
         Assert.Contains("Generated.Shop_V2_PingHandler_Shop_V2_Ping_Handler.", interceptors);
         Assert.Contains("Generated.PongHandler_Pong_Handler.", interceptors);
     }

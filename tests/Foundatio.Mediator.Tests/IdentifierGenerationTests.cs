@@ -137,7 +137,8 @@ public class IdentifierGenerationTests(ITestOutputHelper output) : GeneratorTest
 
             public class Consumer(IMediator mediator)
             {
-                public ValueTask<string> PingAsync(CancellationToken ct) => mediator.InvokeAsync<string>(new Shop.V2.Ping("hi"), ct);
+                public ValueTask<string> PingV1Async(CancellationToken ct) => mediator.InvokeAsync<string>(new Shop.V1.Ping("hi"), ct);
+                public ValueTask<string> PingV2Async(CancellationToken ct) => mediator.InvokeAsync<string>(new Shop.V2.Ping("hi"), ct);
                 public ValueTask<string> PongAsync(CancellationToken ct) => mediator.InvokeAsync<string>(new Shop.Pong("hi"), ct);
             }
             """;
@@ -148,6 +149,7 @@ public class IdentifierGenerationTests(ITestOutputHelper output) : GeneratorTest
         // Assert
         Assert.Empty(diagnostics);
         var interceptors = trees.Single(t => String.Equals(t.HintName, "_CrossAssemblyInterceptors.g.cs")).Source;
+        Assert.Contains("Generated.Shop_V1_PingHandler_Shop_V1_Ping_Handler.", interceptors);
         Assert.Contains("Generated.Shop_V2_PingHandler_Shop_V2_Ping_Handler.", interceptors);
         Assert.Contains("Generated.PongHandler_Pong_Handler.", interceptors);
     }

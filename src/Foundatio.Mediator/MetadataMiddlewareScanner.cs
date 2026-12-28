@@ -402,6 +402,7 @@ internal static class MetadataMiddlewareScanner
                     return true;
                 current = current.BaseType;
             }
+
             return false;
         }
     }

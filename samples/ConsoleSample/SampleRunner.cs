@@ -106,6 +106,7 @@ public class SampleRunner
             {
                 cts.Cancel();
             }
+
             Console.WriteLine($"Counter: {item}");
         }
 

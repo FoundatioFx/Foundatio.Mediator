@@ -183,6 +183,7 @@ internal readonly record struct TypeSymbolInfo
                     var inner = string.Join("_", nts.TypeArguments.Select(GetTypeArgIdentifier));
                     return ($"{nts.Name.ToIdentifier()}_{inner}");
                 }
+
                 return ts.Name.ToIdentifier();
             }
 

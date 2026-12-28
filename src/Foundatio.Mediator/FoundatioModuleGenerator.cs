@@ -69,6 +69,7 @@ internal static class FoundatioModuleGenerator
                     string lifetimeMethod = GetLifetimeMethod(effectiveLifetime);
                     source.AppendLine($"services.{lifetimeMethod}<{m.FullName}>();");
                 }
+
                 source.AppendLine();
             }
 
@@ -93,6 +94,7 @@ internal static class FoundatioModuleGenerator
 
                     source.AppendLine($"registry.AddMiddleware(new MiddlewareRegistration(\"{m.Identifier}\", \"{hooksStr}\", {orderStr}, \"{messageScope}\", {m.IsStatic.ToString().ToLower()}, {m.ExplicitOnly.ToString().ToLower()}));");
                 }
+
                 source.AppendLine();
             }
 
@@ -198,6 +200,7 @@ internal static class FoundatioModuleGenerator
                         {
                             source.AppendLine($"        returnTypeName: \"{returnDisplay}\"));");
                         }
+
                         source.AppendLine();
                     }
                 }

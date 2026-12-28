@@ -651,6 +651,7 @@ public class IncrementalCachingTests
             {
                 output.AppendLine($"  - {issue}");
             }
+
             Assert.Fail(output.ToString());
         }
         else
@@ -876,6 +877,7 @@ public class IncrementalCachingTests
                 {
                     Visit(element);
                 }
+
                 return;
             }
 

@@ -1287,6 +1287,7 @@ internal static class HandlerAnalyzer
         {
             return "handler name ends with 'EventHandler'";
         }
+
         if (classSymbol.Name.EndsWith("NotificationHandler"))
         {
             return "handler name ends with 'NotificationHandler'";

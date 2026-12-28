@@ -321,6 +321,7 @@ public class E2E_SubscribeAsyncTests(ITestOutputHelper output) : TestWithLogging
             {
                 received.Add(item);
             }
+
             subscriberCompleted.SetResult();
         });
 

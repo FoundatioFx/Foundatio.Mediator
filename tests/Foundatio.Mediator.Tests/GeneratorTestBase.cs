@@ -365,6 +365,7 @@ public abstract class GeneratorTestBase(ITestOutputHelper output) : TestWithLogg
             var route = methodAndRoute.Substring(firstSpace).Trim();
             results.Add((method, route));
         }
+
         return results;
     }
 
@@ -380,8 +381,10 @@ public abstract class GeneratorTestBase(ITestOutputHelper output) : TestWithLogg
             {
                 result.Append('-');
             }
+
             result.Append(char.ToLowerInvariant(c));
         }
+
         return result.ToString();
     }
 
@@ -415,6 +418,7 @@ public abstract class GeneratorTestBase(ITestOutputHelper output) : TestWithLogg
                     value = v;
                     return true;
                 }
+
                 value = string.Empty;
                 return false;
             }

@@ -1380,7 +1380,9 @@ internal static class HandlerGenerator
 
     public static string GetQualifiedHandlerClassName(string handlerFullName, string messageFullName)
     {
-        return $"{handlerFullName.ToIdentifier()}_{messageFullName.ToIdentifier()}_Handler";
+        // Different names can sanitize to the same identifier (Shop.V1 and Shop_V1), so hash the original names.
+        string hash = $"{handlerFullName}|{messageFullName}".ToStableHash();
+        return $"{handlerFullName.ToIdentifier()}_{messageFullName.ToIdentifier()}_{hash}_Handler";
     }
 
     public static string GetHandlerFullName(HandlerInfo handler, string? handlerNamespace = null, string? assemblyName = null)

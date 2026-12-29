@@ -81,6 +81,19 @@ internal static class Helpers
         return identifier;
     }
 
+    /// <summary>
+    /// Gets a 64-bit FNV-1a hash as hex. The value is part of generated type names that other
+    /// assemblies look up, so it must stay the same across processes and versions.
+    /// </summary>
+    public static string ToStableHash(this string value)
+    {
+        ulong hash = 14695981039346656037;
+        foreach (char c in value)
+            hash = unchecked((hash ^ c) * 1099511628211);
+
+        return hash.ToString("x16");
+    }
+
     public static string ToCamelCase(this string name)
     {
         if (String.IsNullOrEmpty(name))

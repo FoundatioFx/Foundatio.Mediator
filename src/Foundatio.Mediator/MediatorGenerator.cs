@@ -316,10 +316,11 @@ public sealed class MediatorGenerator : IIncrementalGenerator
                 .Where(g => g.Count() > 1)
                 .Select(g => g.Key));
 
+            // Roslyn compares hint names case-insensitively, so wrapper names have to differ by more than case.
             var duplicateWrapperNames = new HashSet<string>(filteredHandlers
-                .GroupBy(HandlerGenerator.GetHandlerClassName)
+                .GroupBy(HandlerGenerator.GetHandlerClassName, StringComparer.OrdinalIgnoreCase)
                 .Where(g => g.Count() > 1)
-                .Select(g => g.Key));
+                .Select(g => g.Key), StringComparer.OrdinalIgnoreCase);
 
             var handlersWithInfo = new List<HandlerInfo>();
             foreach (var handler in filteredHandlers)

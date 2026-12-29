@@ -93,8 +93,8 @@ public class IdentifierGenerationTests(ITestOutputHelper output) : GeneratorTest
 
         // Assert
         Assert.Empty(diagnostics);
-        Assert.Contains(trees, t => String.Equals(t.HintName, "Shop_V1_PingHandler_Shop_V1_Ping_Handler.g.cs"));
-        Assert.Contains(trees, t => String.Equals(t.HintName, "Shop_V2_PingHandler_Shop_V2_Ping_Handler.g.cs"));
+        Assert.Contains(trees, t => String.Equals(t.HintName, "Shop_V1_PingHandler_Shop_V1_Ping_f875ba9ca53501c1_Handler.g.cs"));
+        Assert.Contains(trees, t => String.Equals(t.HintName, "Shop_V2_PingHandler_Shop_V2_Ping_92098f8783568e9d_Handler.g.cs"));
         Assert.Contains(trees, t => String.Equals(t.HintName, "PongHandler_Pong_Handler.g.cs"));
     }
 
@@ -120,8 +120,8 @@ public class IdentifierGenerationTests(ITestOutputHelper output) : GeneratorTest
 
         // Assert
         Assert.Empty(diagnostics);
-        Assert.Contains(trees, t => String.Equals(t.HintName, "PingHandler_V1_Ping_Handler.g.cs"));
-        Assert.Contains(trees, t => String.Equals(t.HintName, "PingHandler_V2_Ping_Handler.g.cs"));
+        Assert.Contains(trees, t => String.Equals(t.HintName, "PingHandler_V1_Ping_6f2234cbe004eec6_Handler.g.cs"));
+        Assert.Contains(trees, t => String.Equals(t.HintName, "PingHandler_V2_Ping_28020f13ea8c4ead_Handler.g.cs"));
     }
 
     [Fact]
@@ -149,8 +149,45 @@ public class IdentifierGenerationTests(ITestOutputHelper output) : GeneratorTest
         // Assert
         Assert.Empty(diagnostics);
         var interceptors = trees.Single(t => String.Equals(t.HintName, "_CrossAssemblyInterceptors.g.cs")).Source;
-        Assert.Contains("Generated.Shop_V1_PingHandler_Shop_V1_Ping_Handler.", interceptors);
-        Assert.Contains("Generated.Shop_V2_PingHandler_Shop_V2_Ping_Handler.", interceptors);
+        Assert.Contains("Generated.Shop_V1_PingHandler_Shop_V1_Ping_f875ba9ca53501c1_Handler.", interceptors);
+        Assert.Contains("Generated.Shop_V2_PingHandler_Shop_V2_Ping_92098f8783568e9d_Handler.", interceptors);
         Assert.Contains("Generated.PongHandler_Pong_Handler.", interceptors);
+    }
+
+    [Theory]
+    [InlineData("Shop.V1", "Shop_V1")]
+    [InlineData("Shop.Api", "Shop.API")]
+    public void Generate_WithNamespacesThatSanitizeToSameIdentifier_GeneratesAndCallsDistinctWrappers(string firstNamespace, string secondNamespace)
+    {
+        // Arrange
+        string source = SameNamesInTwoNamespaces.Replace("Shop.V1", firstNamespace).Replace("Shop.V2", secondNamespace);
+        var consumer = $$"""
+            using System.Threading;
+            using System.Threading.Tasks;
+            using Foundatio.Mediator;
+
+            public class Consumer(IMediator mediator)
+            {
+                public ValueTask<string> FirstAsync(CancellationToken ct) => mediator.InvokeAsync<string>(new {{firstNamespace}}.Ping("hi"), ct);
+                public ValueTask<string> SecondAsync(CancellationToken ct) => mediator.InvokeAsync<string>(new {{secondNamespace}}.Ping("hi"), ct);
+            }
+            """;
+
+        // Act
+        var (module, moduleDiagnostics, moduleTrees) = RunGenerator(source, [new MediatorGenerator()]);
+        var (_, consumerDiagnostics, consumerTrees) = RunGenerator(consumer, [new MediatorGenerator()], additionalReferences: [module.ToMetadataReference()]);
+
+        // Assert
+        Assert.Empty(moduleDiagnostics);
+        Assert.Empty(consumerDiagnostics);
+
+        var wrappers = moduleTrees
+            .Where(t => t.HintName.Contains("PingHandler"))
+            .Select(t => t.HintName.Replace(".g.cs", ""))
+            .ToList();
+        Assert.Equal(2, wrappers.Count);
+
+        string interceptors = consumerTrees.Single(t => String.Equals(t.HintName, "_CrossAssemblyInterceptors.g.cs")).Source;
+        Assert.All(wrappers, w => Assert.Contains($"Generated.{w}.", interceptors));
     }
 }

@@ -225,7 +225,27 @@ public class E2E_HandlerOrderingTests(ITestOutputHelper output) : TestWithLoggin
         Assert.Equal(["ModuleB.EventHandler", "ModuleA.EventHandler"], executed);
     }
 
-    private static HandlerRegistration CreateRegistration(string handlerTypeName, List<string> executed, string[]? orderAfter = null)
+    [Fact]
+    public async Task PublishAsync_WithSameWrapperNameAndNoSourceTypeInTwoAssemblies_RunsEveryHandlerOnce()
+    {
+        // Arrange
+        var executed = new List<string>();
+        using var registry = new HandlerRegistry();
+        registry.AddHandler(CreateRegistration("LegacyA", executed, hasSourceType: false));
+        registry.AddHandler(CreateRegistration("LegacyB", executed, hasSourceType: false));
+        registry.AddHandler(CreateRegistration("ModuleA.EventHandler", executed, orderAfter: ["ModuleB.EventHandler"]));
+        registry.AddHandler(CreateRegistration("ModuleB.EventHandler", executed));
+
+        // Act
+        foreach (var handler in registry.GetPublishHandlersForType(typeof(RelativeOrderEvent)))
+            await handler(null!, new RelativeOrderEvent("test"), TestCancellationToken);
+
+        // Assert
+        Assert.Equal(["LegacyA", "LegacyB", "ModuleB.EventHandler", "ModuleA.EventHandler"], executed);
+    }
+
+    // Modules built with an older generator register handlers without a source type name.
+    private static HandlerRegistration CreateRegistration(string handlerTypeName, List<string> executed, string[]? orderAfter = null, bool hasSourceType = true)
     {
         return new HandlerRegistration(
             MessageTypeKey.Get(typeof(RelativeOrderEvent)),
@@ -238,6 +258,6 @@ public class E2E_HandlerOrderingTests(ITestOutputHelper output) : TestWithLoggin
             handle: null,
             isAsync: true,
             orderAfter: orderAfter,
-            sourceHandlerTypeName: handlerTypeName);
+            sourceHandlerTypeName: hasSourceType ? handlerTypeName : null);
     }
 }

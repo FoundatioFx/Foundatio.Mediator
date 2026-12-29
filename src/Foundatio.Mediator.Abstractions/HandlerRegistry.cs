@@ -484,20 +484,22 @@ public sealed class HandlerRegistry : IDisposable
 
     private static List<HandlerRegistration> SortByOrder(List<HandlerRegistration> registrations)
     {
+        // Wrapper names are only unique within an assembly, so the position keeps every registration.
+        var keys = registrations
+            .Select((registration, index) => (registration, key: $"{registration.HandlerClassName}|{index:D10}"))
+            .ToDictionary(r => r.registration, r => r.key);
+
         // OrderBefore/OrderAfter name source handler types, and one handler type can have several registrations.
         var keysByHandlerType = registrations
             .Where(r => r.SourceHandlerTypeName != null)
-            .ToLookup(r => r.SourceHandlerTypeName!, GetKey, StringComparer.Ordinal);
+            .ToLookup(r => r.SourceHandlerTypeName!, r => keys[r], StringComparer.Ordinal);
 
         return TopologicalSort.Sort(
             registrations,
-            GetKey,
+            r => keys[r],
             r => ResolveKeys(r.OrderBefore),
             r => ResolveKeys(r.OrderAfter),
             r => r.Order);
-
-        // Wrapper names are only unique within an assembly.
-        static string GetKey(HandlerRegistration registration) => $"{registration.HandlerClassName}|{registration.SourceHandlerTypeName}";
 
         IReadOnlyList<string> ResolveKeys(IReadOnlyList<string> handlerTypeNames) =>
             handlerTypeNames.Count == 0 ? [] : handlerTypeNames.SelectMany(name => keysByHandlerType[name]).ToArray();

@@ -109,6 +109,7 @@ internal static class SymbolUtilities
                 return true;
             containingType = containingType.ContainingType;
         }
+
         return false;
     }
 }

@@ -22,6 +22,7 @@ internal static class Helpers
             var count = _fileGenerationCounts.AddOrUpdate(hintName!, 1, (_, existing) => existing + 1);
             source.AppendLine($"// Generation #{count} at {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss.fff} UTC");
         }
+
         source.AppendLine("// Changes to this file may be lost when the code is regenerated.");
         source.AppendLine("// </auto-generated>");
         source.AppendLine();
@@ -121,6 +122,7 @@ internal static class Helpers
                 result.Append(c);
             }
         }
+
         return result.ToString();
     }
 

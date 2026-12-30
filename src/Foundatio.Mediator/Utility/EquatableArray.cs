@@ -54,6 +54,7 @@ public readonly struct EquatableArray<T>(T[] array) : IEquatable<EquatableArray<
             {
                 hash = hash * 31 + (item?.GetHashCode() ?? 0);
             }
+
             return hash;
         }
     }

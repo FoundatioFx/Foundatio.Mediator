@@ -36,6 +36,7 @@ public class E2E_MiddlewareLifetimeTests(ITestOutputHelper output) : TestWithLog
             {
                 InstanceIds.Add(InstanceId);
             }
+
             logger.LogInformation("SingletonMiddleware instance {Id} before handling message: {Value}", InstanceId, msg.Value);
         }
     }
@@ -53,6 +54,7 @@ public class E2E_MiddlewareLifetimeTests(ITestOutputHelper output) : TestWithLog
             {
                 InstanceIds.Add(InstanceId);
             }
+
             logger.LogInformation("TransientMiddleware instance {Id} before handling message: {Value}", InstanceId, msg.Value);
         }
     }
@@ -70,6 +72,7 @@ public class E2E_MiddlewareLifetimeTests(ITestOutputHelper output) : TestWithLog
             {
                 InstanceIds.Add(InstanceId);
             }
+
             logger.LogInformation("ScopedMiddleware instance {Id} before handling message: {Value}", InstanceId, msg.Value);
         }
     }

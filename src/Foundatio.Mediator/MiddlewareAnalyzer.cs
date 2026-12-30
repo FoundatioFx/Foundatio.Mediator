@@ -376,6 +376,7 @@ internal static class MiddlewareAnalyzer
                 return true;
             containingType = containingType.ContainingType;
         }
+
         return false;
     }
 
@@ -443,6 +444,7 @@ internal static class MiddlewareAnalyzer
             {
                 unwrappedType = nullable.TypeArguments[0];
             }
+
             if (activityType != null && SymbolEqualityComparer.Default.Equals(unwrappedType, activityType))
                 continue;
 
@@ -477,6 +479,7 @@ internal static class MiddlewareAnalyzer
                 return true;
             current = current.BaseType;
         }
+
         return false;
     }
 

@@ -728,6 +728,7 @@ public class MiddlewareGenerationTests(ITestOutputHelper output) : GeneratorTest
             count++;
             index += pattern.Length;
         }
+
         return count;
     }
 

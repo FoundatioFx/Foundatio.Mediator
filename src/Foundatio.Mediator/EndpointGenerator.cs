@@ -990,6 +990,7 @@ internal static class EndpointGenerator
                     {
                         source.AppendLine($"message.{param.PropertyName} = {param.Name};");
                     }
+
                     source.AppendLine("var mergedMessage = message;");
                 }
 
@@ -1437,6 +1438,7 @@ internal static class EndpointGenerator
         {
             sb.Append(char.IsLetterOrDigit(ch) || ch == '_' ? ch : '_');
         }
+
         return sb.ToString();
     }
 }

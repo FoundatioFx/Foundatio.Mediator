@@ -223,6 +223,7 @@ public sealed class MediatorGenerator : IIncrementalGenerator
                 if (convention != null)
                     conventions.Add(convention.Value);
             }
+
             assemblyConventions = conventions.ToArray();
         }
 

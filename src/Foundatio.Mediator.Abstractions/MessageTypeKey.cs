@@ -44,6 +44,7 @@ public static class MessageTypeKey
             if (i > 0) sb.Append(',');
             sb.Append(Get(args[i]));
         }
+
         sb.Append('>');
         return sb.ToString();
     }

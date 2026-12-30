@@ -77,12 +77,14 @@ internal static class HandlerGenerator
                 foreach (string? c in handler.GenericConstraints)
                     source.AppendLine(c);
             }
+
             source.DecrementIndent();
         }
         else
         {
             source.AppendLine($"public static class {wrapperClassName}");
         }
+
         source.AppendLine("{");
 
         source.IncrementIndent();
@@ -761,6 +763,7 @@ internal static class HandlerGenerator
                 source.AppendLine($"var {varName} = ActivatorUtilities.CreateInstance<{m.FullName}>(serviceProvider);");
             }
         }
+
         source.AppendLine();
     }
 
@@ -793,6 +796,7 @@ internal static class HandlerGenerator
                 }
             }
         }
+
         source.AppendLineIf(beforeMiddleware.Any(m => m.Method.HasReturnValue));
     }
 
@@ -838,6 +842,7 @@ internal static class HandlerGenerator
                 EmitMessageReplacementCheck(source, m, handler, messageVar);
             }
         }
+
         source.AppendLineIf(beforeMiddleware.Any());
     }
 
@@ -1024,6 +1029,7 @@ internal static class HandlerGenerator
 
             source.AppendLine($"{asyncModifier}{accessor}.{m.Method.MethodName}({parameters});");
         }
+
         source.AppendLineIf(afterMiddleware.Any());
     }
 

@@ -674,6 +674,7 @@ public sealed class HandlerRegistry : IDisposable
                 if (subscriptionType.IsAssignableFrom(mt))
                     matches.Add(subscriptionType);
             }
+
             return matches.ToArray();
         });
 

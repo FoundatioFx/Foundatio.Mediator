@@ -50,6 +50,7 @@ internal static class HandlerCodeEmitter
         {
             source.AppendLine($"    {wrapperClassName}.{methodName}({mediatorVar}, {messageVar}, null, {cancellationTokenVar});");
         }
+
         source.AppendLine("}");
         EmitExceptionAggregation(source);
     }
@@ -97,6 +98,7 @@ internal static class HandlerCodeEmitter
         {
             source.AppendLine($"    {wrapperClassName}.{methodName}({mediatorVar}, {messageVar}, null, System.Threading.CancellationToken.None);");
         }
+
         source.AppendLine("}");
         source.AppendLine("catch");
         source.AppendLine("{");

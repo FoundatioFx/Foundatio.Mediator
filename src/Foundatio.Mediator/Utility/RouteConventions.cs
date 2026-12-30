@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace Foundatio.Mediator.Utility;
 
 /// <summary>

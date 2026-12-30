@@ -204,12 +204,18 @@ internal static class CrossAssemblyHandlerScanner
             bool hasConstructorParameters = !handlerMethod.IsStatic &&
                 classSymbol.InstanceConstructors.Any(c => c.Parameters.Length > 0);
 
+            // The referenced assembly already chose the wrapper name, so look for the qualified one.
+            string qualifiedWrapperName = $"{WellKnownTypes.GeneratedNamespace}.{HandlerGenerator.GetQualifiedHandlerClassName(classSymbol.ToDisplayString(), messageType.ToDisplayString())}";
+            if (classSymbol.IsGenericType)
+                qualifiedWrapperName += $"`{classSymbol.TypeParameters.Length}";
+
             return new HandlerInfo
             {
                 Identifier = classSymbol.Name.ToIdentifier(),
                 Namespace = classSymbol.ContainingNamespace?.ToDisplayString() ?? string.Empty,
                 FullName = classSymbol.ToDisplayString(),
                 MethodName = handlerMethod.Name,
+                HasQualifiedWrapperName = classSymbol.ContainingAssembly.GetTypeByMetadataName(qualifiedWrapperName) != null,
                 MessageType = TypeSymbolInfo.From(messageType, _compilation),
                 MessageInterfaces = new(messageInterfaces.ToArray()),
                 MessageBaseClasses = new(messageBaseClasses.ToArray()),

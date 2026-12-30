@@ -103,7 +103,7 @@ internal static class CrossAssemblyInterceptorGenerator
         // Get the generated wrapper class name for this handler
         string wrapperClassName = $"global::{HandlerGenerator.GetHandlerFullName(handler)}";
 
-        string interceptorMethod = $"Intercept{handler.MessageType.Identifier}_{methodName}{methodIndex}";
+        string interceptorMethod = $"Intercept{handler.MessageType.Identifier}_{methodName}{messageTypeIndex}_{methodIndex}";
 
         // Add InterceptsLocation attributes for each call site
         foreach (var callSite in callSites)

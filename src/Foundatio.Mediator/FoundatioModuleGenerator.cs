@@ -189,9 +189,9 @@ internal static class FoundatioModuleGenerator
                         var returnDisplay = handler.HasReturnValue ? handler.ReturnType.UnwrappedFullName : "";
                         source.AppendLine($"        sourceHandlerName: \"{handler.Identifier}\",");
                         source.AppendLine($"        methodName: \"{handler.MethodName}\",");
+                        source.AppendLine($"        sourceHandlerTypeName: \"{EscapeStringLiteral(handler.FullName)}\",");
                         if (handler.AttributeMetadata.Length > 0)
                         {
-                            source.AppendLine($"        sourceHandlerTypeName: \"{EscapeStringLiteral(handler.FullName)}\",");
                             source.AppendLine($"        sourceMethodParameterTypeNames: {FormatStringArray(handler.Parameters.Select(p => p.Type.QualifiedName))},");
                             source.AppendLine($"        returnTypeName: \"{returnDisplay}\",");
                             source.AppendLine($"        attributeMetadata: {FormatAttributeMetadata(handler)}));");

@@ -45,6 +45,7 @@ public static class Tests_MediatorHandlers
                 2147483647,
                 sourceHandlerName: "EchoHandler",
                 methodName: "Handle",
+                sourceHandlerTypeName: "EchoHandler",
                 returnTypeName: "string"));
 
     }

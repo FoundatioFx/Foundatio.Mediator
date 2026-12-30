@@ -46,6 +46,7 @@ public static class Tests_MediatorHandlers
                 2147483647,
                 sourceHandlerName: "GetUserHandler",
                 methodName: "HandleAsync",
+                sourceHandlerTypeName: "GetUserHandler",
                 returnTypeName: "string"));
 
     }

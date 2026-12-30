@@ -164,4 +164,100 @@ public class E2E_HandlerOrderingTests(ITestOutputHelper output) : TestWithLoggin
             e => Assert.Equal("CtorHigh", e),
             e => Assert.Equal("CtorLow", e));
     }
+
+    public interface IRelativeOrderEvent;
+
+    public record RelativeOrderEvent(string Name) : IRelativeOrderEvent;
+
+    // Named so that neither numeric order nor name order produces the expected sequence.
+    [Handler(OrderAfter = [typeof(RelativeOrderMiddleHandler)])]
+    public class RelativeOrderALastHandler(EventTracker tracker)
+    {
+        public void Handle(RelativeOrderEvent evt) => tracker.Record("Last");
+    }
+
+    [Handler]
+    public class RelativeOrderMiddleHandler(EventTracker tracker)
+    {
+        public void Handle(IRelativeOrderEvent evt) => tracker.Record("Middle");
+    }
+
+    [Handler(OrderBefore = [typeof(RelativeOrderMiddleHandler)])]
+    public class RelativeOrderZFirstHandler(EventTracker tracker)
+    {
+        public void Handle(RelativeOrderEvent evt) => tracker.Record("First");
+    }
+
+    [Fact]
+    public async Task PublishAsync_WithRelativeOrder_RespectsOrderBeforeAndOrderAfter()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddLogging(c => c.AddTestLogger(o => o.UseOutputHelper(() => _output)));
+        services.AddSingleton<EventTracker>();
+        services.AddMediator(b => b.AddAssembly<RelativeOrderEvent>());
+
+        await using var provider = services.BuildServiceProvider();
+        var mediator = provider.GetRequiredService<IMediator>();
+        var tracker = provider.GetRequiredService<EventTracker>();
+
+        // Act
+        await mediator.PublishAsync(new RelativeOrderEvent("test"), TestCancellationToken);
+
+        // Assert
+        Assert.Equal(["First", "Middle", "Last"], tracker.Events);
+    }
+
+    [Fact]
+    public async Task PublishAsync_WithSameWrapperNameInTwoAssemblies_RunsBothHandlersInRelativeOrder()
+    {
+        // Arrange
+        var executed = new List<string>();
+        using var registry = new HandlerRegistry();
+        registry.AddHandler(CreateRegistration("ModuleA.EventHandler", executed, orderAfter: ["ModuleB.EventHandler"]));
+        registry.AddHandler(CreateRegistration("ModuleB.EventHandler", executed));
+
+        // Act
+        foreach (var handler in registry.GetPublishHandlersForType(typeof(RelativeOrderEvent)))
+            await handler(null!, new RelativeOrderEvent("test"), TestCancellationToken);
+
+        // Assert
+        Assert.Equal(["ModuleB.EventHandler", "ModuleA.EventHandler"], executed);
+    }
+
+    [Fact]
+    public async Task PublishAsync_WithSameWrapperNameAndNoSourceTypeInTwoAssemblies_RunsEveryHandlerOnce()
+    {
+        // Arrange
+        var executed = new List<string>();
+        using var registry = new HandlerRegistry();
+        registry.AddHandler(CreateRegistration("LegacyA", executed, hasSourceType: false));
+        registry.AddHandler(CreateRegistration("LegacyB", executed, hasSourceType: false));
+        registry.AddHandler(CreateRegistration("ModuleA.EventHandler", executed, orderAfter: ["ModuleB.EventHandler"]));
+        registry.AddHandler(CreateRegistration("ModuleB.EventHandler", executed));
+
+        // Act
+        foreach (var handler in registry.GetPublishHandlersForType(typeof(RelativeOrderEvent)))
+            await handler(null!, new RelativeOrderEvent("test"), TestCancellationToken);
+
+        // Assert
+        Assert.Equal(["LegacyA", "LegacyB", "ModuleB.EventHandler", "ModuleA.EventHandler"], executed);
+    }
+
+    // Modules built with an older generator register handlers without a source type name.
+    private static HandlerRegistration CreateRegistration(string handlerTypeName, List<string> executed, string[]? orderAfter = null, bool hasSourceType = true)
+    {
+        return new HandlerRegistration(
+            MessageTypeKey.Get(typeof(RelativeOrderEvent)),
+            "EventHandler_RelativeOrderEvent_Handler",
+            (_, _, _, _, _, _) =>
+            {
+                executed.Add(handlerTypeName);
+                return default;
+            },
+            handle: null,
+            isAsync: true,
+            orderAfter: orderAfter,
+            sourceHandlerTypeName: hasSourceType ? handlerTypeName : null);
+    }
 }

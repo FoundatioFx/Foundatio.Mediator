@@ -48,6 +48,7 @@ public static class Tests_MediatorHandlers
                 2147483647,
                 sourceHandlerName: "ProcessOrderHandler",
                 methodName: "Handle",
+                sourceHandlerTypeName: "ProcessOrderHandler",
                 returnTypeName: "string"));
 
     }
